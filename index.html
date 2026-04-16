@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volleyball Rotations — Set 1 &amp; Set 2</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f0;color:#222;padding:16px}
+.page{max-width:560px;margin:0 auto}
+.team-toggle{display:flex;gap:0;margin-bottom:20px;border-radius:10px;overflow:hidden;border:1.5px solid #ddd}
+.team-toggle button{flex:1;padding:14px;font-size:15px;font-weight:600;border:none;cursor:pointer;background:#fff;color:#777;transition:all 0.2s}
+.team-toggle button.active{background:#534AB7;color:#fff}
+.team-section{display:none}
+.team-section.active{display:block}
+h1{font-size:22px;font-weight:600;text-align:center;margin-bottom:4px}
+.subtitle{font-size:14px;color:#777;text-align:center;margin-bottom:20px}
+.net-bar{width:100%;height:28px;display:flex;align-items:center;justify-content:center;background:#EEEDFE;border:1px solid #CECBF6;border-radius:8px 8px 0 0;font-size:12px;color:#534AB7;letter-spacing:1.5px;font-weight:600}
+.court{width:100%;border:2px solid #333;border-top:none;border-radius:0 0 8px 8px;overflow:hidden;background:#fff}
+.court-row{display:grid;grid-template-columns:1fr 1fr 1fr}
+.court-row.front{border-bottom:1.5px dashed #bbb}
+.cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:24px 6px;border-right:0.5px solid #ddd}
+.cell:nth-child(3){border-right:none}
+.row-label{font-size:11px;color:#999;text-align:center;padding:3px 0;background:#fafaf7}
+.pos-label{font-size:11px;color:#999}
+.player-name{font-size:16px;font-weight:600;color:#222;text-align:center;line-height:1.3}
+.player-name.setter{color:#534AB7}
+.player-name.libero{color:#1D9E75}
+.player-name.subbed{color:#D85A30}
+.player-name small{display:block;font-size:12px;font-weight:400;color:#888}
+.badge-wrap{display:flex;gap:4px;margin-top:2px;justify-content:center;flex-wrap:wrap}
+.serve-badge{font-size:10px;padding:2px 8px;border-radius:6px;background:#FFF3CD;color:#856404;font-weight:600}
+.sub-badge{font-size:10px;padding:2px 8px;border-radius:6px;background:#FAECE7;color:#993C1D;font-weight:600}
+.alert-box{margin-top:8px;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:600;text-align:center;line-height:1.5}
+.alert-sub-in{background:#FAECE7;color:#993C1D}
+.alert-sub-out{background:#E1F5EE;color:#0F6E56}
+.controls{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:18px}
+.controls button{width:44px;height:44px;border-radius:50%;border:1.5px solid #ddd;background:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.controls button:active{background:#f0f0f0;transform:scale(0.95)}
+.rot-display{font-size:16px;font-weight:600;min-width:110px;text-align:center}
+.rot-dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.rot-dot{width:32px;height:32px;border-radius:50%;border:1.5px solid #ddd;display:flex;align-items:center;justify-content:center;font-size:12px;color:#999;cursor:pointer;background:#fff}
+.rot-dot.active{background:#f0f0f0;font-weight:600;color:#222;border-color:#aaa}
+.rot-dot.subs-active{background:#FFF5F2;border-color:#D85A30}
+.legend{display:flex;gap:14px;margin-top:16px;justify-content:center;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:12px;color:#777}
+.legend-dot{width:10px;height:10px;border-radius:50%}
+.notes{margin-top:14px;padding:12px 14px;background:#fafaf7;border-radius:8px;font-size:13px;color:#777;line-height:1.7}
+.sub-summary{margin-top:14px;padding:12px 14px;border:1px solid #e0e0e0;border-radius:8px;font-size:12px;color:#777;line-height:1.8;background:#fff}
+.sub-summary strong{color:#222;font-weight:600}
+.footer{text-align:center;margin-top:24px;font-size:11px;color:#bbb}
+@media print{
+  body{background:#fff;padding:0}
+  .team-toggle{display:none}
+  .team-section{display:block!important;page-break-after:always}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="team-toggle">
+<button class="active" onclick="showTeam(1)">Set 1 — Team 1</button>
+<button onclick="showTeam(2)">Set 2 — Team 2</button>
+</div>
+
+<div id="team1" class="team-section active">
+<h1>Team 1 — Set 1</h1>
+<div class="subtitle">4-2 · Optimized Subs · 2 Stoppages</div>
+<div class="net-bar">NET</div>
+<div class="court">
+<div class="row-label">front row</div>
+<div class="court-row front" id="t1-front"></div>
+<div class="row-label">back row</div>
+<div class="court-row" id="t1-back"></div>
+</div>
+<div id="t1-alerts"></div>
+<div class="controls">
+<button onclick="t1rot=(t1rot+5)%6;renderT1()">&#8592;</button>
+<span class="rot-display" id="t1-rot-label">Rotation 1</span>
+<button onclick="t1rot=(t1rot+1)%6;renderT1()">&#8594;</button>
+</div>
+<div class="rot-dots" id="t1-dots"></div>
+<div class="legend">
+<div class="legend-item"><div class="legend-dot" style="background:#534AB7"></div>Setter</div>
+<div class="legend-item"><div class="legend-dot" style="background:#1D9E75"></div>Libero</div>
+<div class="legend-item"><div class="legend-dot" style="background:#D85A30"></div>Sub</div>
+<div class="legend-item"><div class="legend-dot" style="background:#856404"></div>Serving</div>
+</div>
+<div class="notes" id="t1-notes"></div>
+<div class="sub-summary">
+<strong>Sub plan (2 stoppages)</strong><br>
+R1&#8211;R2: Starters &#8212; Riki + Shuku on court<br>
+R3: Double sub &#8212; Riku in (P2) + Dai in (P3)<br>
+R4: Riku serves &#183; R5: Dai serves<br>
+R6: Double sub &#8212; Riki back (P5) + Shuku back (P6)<br><br>
+<strong>Bench:</strong> Allen (sub setter for Ryunosuke)
+</div>
+</div>
+
+<div id="team2" class="team-section">
+<h1>Team 2 — Set 2</h1>
+<div class="subtitle">4-2 · Optimized Subs · 2 Stoppages</div>
+<div class="net-bar">NET</div>
+<div class="court">
+<div class="row-label">front row</div>
+<div class="court-row front" id="t2-front"></div>
+<div class="row-label">back row</div>
+<div class="court-row" id="t2-back"></div>
+</div>
+<div id="t2-alerts"></div>
+<div class="controls">
+<button onclick="t2rot=(t2rot+5)%6;renderT2()">&#8592;</button>
+<span class="rot-display" id="t2-rot-label">Rotation 1</span>
+<button onclick="t2rot=(t2rot+1)%6;renderT2()">&#8594;</button>
+</div>
+<div class="rot-dots" id="t2-dots"></div>
+<div class="legend">
+<div class="legend-item"><div class="legend-dot" style="background:#534AB7"></div>Setter</div>
+<div class="legend-item"><div class="legend-dot" style="background:#1D9E75"></div>Libero</div>
+<div class="legend-item"><div class="legend-dot" style="background:#D85A30"></div>Sub</div>
+<div class="legend-item"><div class="legend-dot" style="background:#856404"></div>Serving</div>
+</div>
+<div class="notes" id="t2-notes"></div>
+<div class="sub-summary">
+<strong>Sub plan (2 stoppages)</strong><br>
+R1&#8211;R2: Starters &#8212; Gosho, Rui, Rinto on court<br>
+R3: Triple sub &#8212; Keitaro in (P2) + Jaden in (P3) + Amane in (P5)<br>
+R4: Keitaro serves &#183; R5: Jaden serves &#183; Amane never serves &#10003;<br>
+R6: Triple sub &#8212; Gosho back (P5) + Rui back (P6) + Rinto back (P2, front row) &#10003;
+</div>
+</div>
+
+<div class="footer">Tap arrows or dots to cycle rotations &#183; Share this file to your players</div>
+
+</div>
+
+<script>
+function showTeam(n){
+  document.getElementById('team1').classList.toggle('active',n===1);
+  document.getElementById('team2').classList.toggle('active',n===2);
+  var btns=document.querySelectorAll('.team-toggle button');
+  btns[0].classList.toggle('active',n===1);
+  btns[1].classList.toggle('active',n===2);
+}
+
+var layoutOrder=[
+  {idx:3,label:"P4",row:"front"},{idx:2,label:"P3",row:"front"},{idx:1,label:"P2",row:"front"},
+  {idx:4,label:"P5",row:"back"},{idx:5,label:"P6",row:"back"},{idx:0,label:"P1",row:"back"}
+];
+
+function getPos(sp,r){var a=[];for(var p=0;p<6;p++)a.push(sp[(p+r)%6]);return a;}
+function playerAt(sp,r,id){for(var p=0;p<6;p++)if(sp[(p+r)%6].id===id)return p;return -1;}
+function pn(i){return["P1","P2","P3","P4","P5","P6"][i];}
+
+function renderTeam(prefix,startP,rot,subFn){
+  var pos=getPos(startP,rot);
+  var subs=subFn(startP,rot,pos);
+  var front=document.getElementById(prefix+'-front');
+  var back=document.getElementById(prefix+'-back');
+  front.innerHTML='';back.innerHTML='';
+
+  layoutOrder.forEach(function(d){
+    var p=pos[d.idx];
+    var isBack=d.row==='back';
+    var isP1=d.idx===0;
+    var showLibero=isBack&&p.subRole==='libero';
+    var subInfo=subs.players[p.id];
+
+    var cell=document.createElement('div');cell.className='cell';
+    var posEl=document.createElement('div');posEl.className='pos-label';posEl.textContent=d.label;
+    var nameEl=document.createElement('div');
+    var dn,at,cc;
+
+    if(subInfo){dn=subInfo.display;at=subInfo.alt||'';cc='player-name subbed';}
+    else if(showLibero){dn=p.sub;at='(for '+p.name+')';cc='player-name libero';}
+    else{dn=p.name;at='';cc='player-name'+(p.role==='s'?' setter':'');}
+    nameEl.className=cc;
+    nameEl.innerHTML=dn+(at?'<small>'+at+'</small>':'');
+    cell.appendChild(posEl);cell.appendChild(nameEl);
+
+    var hasSub=!!subInfo;
+    if(isP1||hasSub){
+      var bw=document.createElement('div');bw.className='badge-wrap';
+      if(isP1){var b=document.createElement('span');b.className='serve-badge';b.textContent='serving';bw.appendChild(b);}
+      if(hasSub){var b2=document.createElement('span');b2.className='sub-badge';b2.textContent='sub';bw.appendChild(b2);}
+      cell.appendChild(bw);
+    }
+    (d.row==='front'?front:back).appendChild(cell);
+  });
+
+  document.getElementById(prefix+'-rot-label').textContent='Rotation '+(rot+1);
+
+  var alertsEl=document.getElementById(prefix+'-alerts');alertsEl.innerHTML='';
+  if(subs.subInAlert){var a=document.createElement('div');a.className='alert-box alert-sub-in';a.innerHTML=subs.subInAlert;alertsEl.appendChild(a);}
+  if(subs.subOutAlert){var a2=document.createElement('div');a2.className='alert-box alert-sub-out';a2.innerHTML=subs.subOutAlert;alertsEl.appendChild(a2);}
+
+  var dotsEl=document.getElementById(prefix+'-dots');dotsEl.innerHTML='';
+  for(var i=0;i<6;i++){
+    var dot=document.createElement('div');
+    var cls='rot-dot';
+    if(i===rot)cls+=' active';
+    var s=subFn(startP,i,getPos(startP,i));
+    if(Object.keys(s.players).length)cls+=' subs-active';
+    dot.className=cls;dot.textContent='R'+(i+1);
+    dot.onclick=(function(idx,pr){return function(){
+      if(pr==='t1'){t1rot=idx;renderT1();}else{t2rot=idx;renderT2();}
+    };})(i,prefix);
+    dotsEl.appendChild(dot);
+  }
+
+  var noteLines=[];
+  if(subs.notes)subs.notes.forEach(function(n){noteLines.push(n);});
+  var frontP=[3,2,1].map(function(i){return pos[i];});
+  var backP=[4,5,0].map(function(i){return pos[i];});
+  frontP.filter(function(p){return p.role==='s';}).forEach(function(s){noteLines.push(s.name+' sets from front row');});
+  backP.filter(function(p){return p.role==='s';}).forEach(function(s){
+    if(s.subRole==='libero')noteLines.push(s.sub+' (libero) on court for '+s.name);
+    else noteLines.push(s.name+' in back row');
+  });
+  document.getElementById(prefix+'-notes').innerHTML=noteLines.join('<br>');
+}
+
+// ===== TEAM 1 =====
+var t1sp=[
+  {name:"Dan",role:"h",id:"dan"},{name:"Kaio",role:"h",id:"kaio"},
+  {name:"Ryunosuke",role:"s",id:"ryu"},{name:"Riki",role:"h",id:"riki"},
+  {name:"Shuku",role:"h",id:"shuku"},{name:"Ikkyu",role:"s",id:"ikkyu",subRole:"libero",sub:"Issey"}
+];
+var t1rot=0;
+
+function t1subs(sp,rot){
+  var rikiP=playerAt(sp,rot,"riki"),shukuP=playerAt(sp,rot,"shuku");
+  var active=[2,3,4].indexOf(rot)>=0;
+  var r={players:{},notes:[]};
+  if(active){
+    r.players.riki={display:"Riku",alt:"(for Riki)"};
+    r.players.shuku={display:"Dai",alt:"(for Shuku)"};
+  }
+  if(rot===2){
+    r.subInAlert="Riku in for Riki (P2) + Dai in for Shuku (P3)";
+    r.notes.push("Double sub: Riku + Dai in");
+  }else if(rot===5){
+    r.subOutAlert="Riki back (P5) + Shuku back (P6)";
+    r.notes.push("Double sub: Riki + Shuku back");
+  }else if(active){
+    if(rikiP===0)r.notes.push("Riku serves at P1");
+    if(shukuP===0)r.notes.push("Dai serves at P1");
+    r.notes.push("Riku at "+pn(rikiP)+" \u00b7 Dai at "+pn(shukuP));
+  }
+  return r;
+}
+function renderT1(){renderTeam('t1',t1sp,t1rot,t1subs);}
+
+// ===== TEAM 2 =====
+var t2sp=[
+  {name:"Rinto",role:"h",id:"rinto"},{name:"Jose",role:"h",id:"jose"},
+  {name:"Lucas",role:"s",id:"lucas"},{name:"Gosho",role:"h",id:"gosho"},
+  {name:"Rui",role:"h",id:"rui"},{name:"Allen",role:"s",id:"allen",subRole:"libero",sub:"Issey"}
+];
+var t2rot=0;
+
+function t2subs(sp,rot){
+  var goshoP=playerAt(sp,rot,"gosho"),ruiP=playerAt(sp,rot,"rui"),rintoP=playerAt(sp,rot,"rinto");
+  var active=[2,3,4].indexOf(rot)>=0;
+  var r={players:{},notes:[]};
+  if(active){
+    r.players.gosho={display:"Keitaro",alt:"(for Gosho)"};
+    r.players.rui={display:"Jaden",alt:"(for Rui)"};
+    r.players.rinto={display:"Amane",alt:"(for Rinto)"};
+  }
+  if(rot===2){
+    r.subInAlert="Keitaro in for Gosho (P2)<br>Jaden in for Rui (P3)<br>Amane in for Rinto (P5)";
+    r.notes.push("Triple sub: Keitaro + Jaden + Amane in");
+  }else if(rot===5){
+    r.subOutAlert="Gosho back (P5)<br>Rui back (P6)<br>Rinto back (P2, front row)";
+    r.notes.push("Triple sub: Gosho + Rui + Rinto back");
+  }else if(active){
+    if(goshoP===0)r.notes.push("Keitaro serves at P1");
+    if(ruiP===0)r.notes.push("Jaden serves at P1");
+    r.notes.push("Keitaro at "+pn(goshoP)+" \u00b7 Jaden at "+pn(ruiP)+" \u00b7 Amane at "+pn(rintoP));
+  }
+  return r;
+}
+function renderT2(){renderTeam('t2',t2sp,t2rot,t2subs);}
+
+renderT1();renderT2();
+</script>
+</body>
+</html>
